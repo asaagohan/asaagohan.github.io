@@ -98,8 +98,9 @@
 
   // ---- Header backing once the page scrolls (CSS decides when it is pinned) -------------
   if (header) {
-    const hero = document.querySelector('.hero, .project-hero--fullscreen');
     const update = () => {
+      // Looked up each time: the admin's live preview replaces the hero.
+      const hero = document.querySelector('.hero, .project-hero--fullscreen');
       const limit = hero && header.classList.contains('site-header--overlay') ? hero.offsetHeight - header.offsetHeight : 10;
       header.classList.toggle('is-scrolled', window.scrollY > limit);
     };
@@ -120,6 +121,50 @@
     window.addEventListener('scroll', updateProgress, { passive: true });
     window.addEventListener('resize', updateProgress, { passive: true });
   }
+
+  // ---- Hero: fit the framed title, run the clock, start the video -------------------------
+  let heroClock;
+  const fitHeroTitle = () => {
+    const title = document.querySelector('.hero--framed .hero-title');
+    if (!title) return;
+    title.style.fontSize = '';
+    const room = title.parentElement.clientWidth - (title.nextElementSibling?.offsetWidth ?? 0);
+    const size = parseFloat(getComputedStyle(title).fontSize);
+    title.style.fontSize = `${Math.min(150, (size * room) / title.firstElementChild.offsetWidth)}px`;
+  };
+  const initHero = () => {
+    fitHeroTitle();
+    clearInterval(heroClock);
+    const clock = document.querySelector('.hero-clock time');
+    if (clock) {
+      const timeZone = clock.parentElement.dataset.zone;
+      const day = new Intl.DateTimeFormat('en-US', { timeZone, month: 'long', day: 'numeric' });
+      const time = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit' });
+      const tick = () => (clock.textContent = `${day.format(new Date())}, ${time.format(new Date())}`);
+      tick();
+      heroClock = setInterval(tick, 15000);
+    }
+    // Loaded from here so visitors who prefer less motion never download it.
+    const video = document.querySelector('.hero-video:not([src])');
+    if (video && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      video.src = video.dataset.src;
+      video.play().catch(() => {});
+    }
+  };
+  initHero();
+  document.addEventListener('hero:refresh', initHero);
+  window.addEventListener('resize', fitHeroTitle, { passive: true });
+  document.fonts?.addEventListener('loadingdone', fitHeroTitle);
+  document.fonts?.ready.then(fitHeroTitle);
+
+  // Card and cinematic heroes: the artwork and text drift more slowly than the card as the page scrolls.
+  const driftHero = () => {
+    const hero = document.querySelector('.hero--card, .hero--cinema');
+    hero?.style.setProperty('--hero-scroll', `${Math.min(window.scrollY, hero.offsetHeight)}px`);
+  };
+  driftHero();
+  window.addEventListener('scroll', driftHero, { passive: true });
+  document.addEventListener('hero:refresh', driftHero);
 
   // ---- Custom cursor -------------------------------------------------------------------
   // "Two dots": a dark dot and a light dot follow the pointer with different

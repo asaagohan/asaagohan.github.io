@@ -1019,12 +1019,17 @@ button.mobile-link::after {
   min-height: 60svh;
 }
 
-.hero-image {
+.hero-image,
+.hero-video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.hero-video:not([src]) {
+  display: none;
 }
 
 .hero::after {
@@ -1077,6 +1082,707 @@ button.mobile-link::after {
 @keyframes nudge {
   50% {
     translate: 0 6px;
+  }
+}
+
+/* Hero style "Framed", after mattis.framer.website: a thin frame with corner
+   handles and guide lines, a title sized to fill it, and a signature. */
+.hero--framed {
+  --hero-line: rgba(255, 255, 255, 0.22);
+  --hero-dim: rgba(255, 255, 255, 0.6);
+  --hero-ink: var(--hero-accent, var(--accent));
+  --frame-w: min(740px, 100vw - 40px);
+  --frame-pad: 30px;
+  padding: 90px 0;
+  background: #0a0a0a;
+  font-family: var(--hero-font, var(--display-font));
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.hero--framed .is-dim {
+  color: var(--hero-dim);
+}
+
+.hero--framed.is-bw .hero-image,
+.hero--framed.is-bw .hero-video {
+  filter: grayscale(1) contrast(1.06);
+}
+
+.hero-grain {
+  position: absolute;
+  inset: -40%;
+  z-index: 2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+.has-motion .hero-grain {
+  animation: hero-grain 0.9s steps(1) infinite;
+}
+
+@keyframes hero-grain {
+  0% { translate: 0 0; }
+  20% { translate: -6% 4%; }
+  40% { translate: 5% -7%; }
+  60% { translate: -4% -3%; }
+  80% { translate: 7% 5%; }
+}
+
+.hero-frame {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: var(--frame-w);
+  min-height: 450px;
+  padding: var(--frame-pad);
+  border: 1px solid var(--hero-line);
+}
+
+.hero-guide {
+  position: absolute;
+  background: var(--hero-line);
+}
+
+.hero-guide--n,
+.hero-guide--s {
+  left: 50%;
+  width: 1px;
+  height: 200vh;
+}
+
+.hero-guide--n { bottom: 100%; }
+.hero-guide--s { top: 100%; }
+
+.hero-guide--e,
+.hero-guide--w {
+  top: 50%;
+  width: 200vw;
+  height: 1px;
+}
+
+.hero-guide--e { left: 100%; }
+.hero-guide--w { right: 100%; }
+
+.hero-handle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.hero-handle--nw { top: -5px; left: -5px; }
+.hero-handle--ne { top: -5px; right: -5px; }
+.hero-handle--sw { bottom: -5px; left: -5px; }
+.hero-handle--se { right: -5px; bottom: -5px; }
+
+.hero-label {
+  margin: 0 0 8px;
+  font-size: 11px;
+}
+
+.hero-wordmark {
+  display: flex;
+  align-items: stretch;
+}
+
+.hero--framed .hero-title {
+  flex: none;
+  margin: 0;
+  padding: 0.08em 0 0.06em;
+  color: inherit;
+  font-family: inherit;
+  /* A first guess from the letter count; site.js then fits it exactly. */
+  font-size: min(150px, (var(--frame-w) - 2 * var(--frame-pad)) / (var(--hero-chars) * 0.62));
+  font-weight: 600;
+  font-style: normal;
+  line-height: 0.82;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hero--framed.keep-case .hero-title {
+  text-transform: none;
+}
+
+.hero-wordmark-side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-left: 12px;
+}
+
+.hero-mark {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.hero-suffix {
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+}
+
+.hero-about {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 30px;
+}
+
+.hero-body {
+  margin: 0;
+  padding-right: 40px;
+}
+
+.hero-person {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  align-self: start;
+  gap: 10px;
+  text-transform: none;
+}
+
+.hero-person img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.hero-person strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.hero-person small {
+  display: block;
+  margin-top: 2px;
+  color: var(--hero-dim);
+  font-size: 11px;
+}
+
+.hero-signature {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  /* Starts at the middle of the screen, so 48vw keeps it on narrower screens. */
+  width: min(560px * var(--hero-sig), 48vw);
+  color: var(--hero-ink);
+  letter-spacing: 0;
+  text-transform: none;
+  pointer-events: none;
+}
+
+.hero-signature img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hero-signature.is-tinted {
+  background: currentColor;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.hero-signature.is-tinted img {
+  visibility: hidden;
+}
+
+.hero-signature.is-text {
+  top: 66px;
+  width: auto;
+  font-family: 'Mrs Saint Delafield', cursive;
+  font-size: min(132px, 13vw);
+  font-size: calc(min(132px, 13vw) * var(--hero-sig));
+  font-weight: 400;
+  line-height: 0.8;
+  white-space: nowrap;
+  rotate: -4deg;
+}
+
+.hero-words {
+  display: flex;
+  flex-wrap: wrap;
+  margin: auto 0 0;
+  padding: 36px 0 0 var(--hero-words-x, 0%);
+  list-style: none;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.hero-words li + li::before {
+  content: '/';
+  margin: 0 16px;
+  color: var(--hero-dim);
+  font-weight: 400;
+}
+
+.hero-strip {
+  position: absolute;
+  right: var(--header-pad);
+  bottom: 30px;
+  left: var(--header-pad);
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.hero-strip p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.hero-strip .hero-clock {
+  margin-left: auto;
+}
+
+.no-js .hero-clock {
+  display: none;
+}
+
+.hero-ticks {
+  display: inline-flex;
+  gap: 4px;
+  margin: 0 6px;
+}
+
+.hero-ticks i {
+  width: 2px;
+  height: 12px;
+  background: var(--hero-dim);
+}
+
+.hero-ticks i.is-on {
+  background: var(--hero-ink);
+}
+
+/* The site description moves into the frame, so it isn't repeated below. */
+.uses-intro ~ .home-content .intro {
+  display: none;
+}
+
+.js.has-motion .hero-intro .hero-image,
+.js.has-motion .hero-intro .hero-video {
+  animation: hero-fade 1.4s ease both;
+}
+
+.js.has-motion .hero-intro .hero-frame {
+  animation: hero-settle 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.js.has-motion .hero-intro .hero-label,
+.js.has-motion .hero-intro .hero-body,
+.js.has-motion .hero-intro .hero-words,
+.js.has-motion .hero-intro .hero-strip {
+  animation: hero-rise 0.8s ease 0.6s both;
+}
+
+.js.has-motion .hero-intro .hero-signature {
+  animation: hero-write 1.5s cubic-bezier(0.65, 0, 0.35, 1) 0.5s both;
+}
+
+@keyframes hero-fade {
+  from { opacity: 0; }
+}
+
+@keyframes hero-settle {
+  from { opacity: 0; transform: scale(1.07); }
+}
+
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+/* The ink wipes in from the left, as if being written. */
+@keyframes hero-write {
+  from { clip-path: inset(-60% 110% -60% -10%); }
+  to { clip-path: inset(-60% -10% -60% -10%); }
+}
+
+@media (max-width: 767px) {
+  .hero--framed {
+    --frame-pad: 20px;
+    padding: 96px 0 116px;
+  }
+
+  .hero-frame {
+    min-height: 390px;
+  }
+
+  .hero-wordmark-side {
+    display: none;
+  }
+
+  .hero-about {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .hero-body {
+    padding-right: 0;
+  }
+
+  .hero-person {
+    grid-column: 1;
+  }
+
+  .hero-words {
+    flex-direction: column;
+    gap: 3px;
+    padding-left: 0;
+    font-size: 16px;
+  }
+
+  .hero-words li + li::before {
+    content: none;
+  }
+
+  .hero-signature {
+    top: auto;
+    bottom: -44px;
+    left: 28%;
+    width: calc(230px * var(--hero-sig));
+  }
+
+  .hero-signature.is-text {
+    top: auto;
+    bottom: -60px;
+    width: auto;
+    font-size: calc(66px * var(--hero-sig));
+  }
+
+  .hero-strip {
+    bottom: 24px;
+  }
+
+  .hero-clock .is-dim {
+    display: none;
+  }
+}
+
+/* Hero style "Card", after scarlet-dark.framer.media: the framed hero's frame,
+   dots and guides laid along the bottom of an inset rounded card, so the
+   artwork stays clear. It builds on the .hero--framed rules above. */
+.hero--card {
+  --frame-pad: 28px;
+  --frame-w: calc(100vw - 2 * var(--header-pad));
+  --frame-side: max(0px, var(--header-pad) - var(--hero-card-gap));
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  margin: var(--hero-card-gap);
+  min-height: calc(100vh - 2 * var(--hero-card-gap));
+  min-height: calc(100svh - 2 * var(--hero-card-gap));
+  padding: 110px 0 30px;
+  border-radius: var(--hero-card-radius);
+}
+
+.hero--card.hero--large {
+  min-height: 80vh;
+  min-height: 80svh;
+}
+
+.hero--card.hero--medium {
+  min-height: 60vh;
+  min-height: 60svh;
+}
+
+/* A shade rising from the bottom keeps the text readable over bright artwork. */
+.hero--card::after {
+  background:
+    linear-gradient(to top, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.26) 32%, rgba(0, 0, 0, 0) 60%),
+    rgba(0, 0, 0, var(--hero-overlay));
+}
+
+.hero--card .hero-grain {
+  mix-blend-mode: overlay;
+  opacity: 0.35;
+}
+
+.hero--card .hero-frame {
+  display: grid;
+  grid-template-columns: 62% minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    'label about'
+    'title about'
+    'title words';
+  width: auto;
+  min-height: 0;
+  margin: 0 var(--frame-side);
+}
+
+.hero--card .hero-guide--n,
+.hero--card .hero-guide--s {
+  left: calc(var(--frame-pad) + (100% - 2 * var(--frame-pad)) * 0.62);
+}
+
+.hero--card .hero-guide--e,
+.hero--card .hero-guide--w {
+  top: -1px;
+}
+
+.hero--card .hero-label {
+  grid-area: label;
+}
+
+.hero--card .hero-wordmark {
+  grid-area: title;
+  align-self: end;
+  margin-right: 40px;
+}
+
+.hero--card .hero-title {
+  font-size: min(150px, var(--frame-w) * 0.54 / (var(--hero-chars) * 0.62));
+}
+
+.hero--card .hero-about {
+  display: block;
+  grid-area: about;
+  margin: 0;
+}
+
+.hero--card .hero-body {
+  padding: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+.hero--card .hero-words {
+  grid-area: words;
+  align-self: end;
+  margin: 0;
+  padding: 18px 0 0;
+}
+
+.hero--card .hero-strip {
+  position: static;
+  order: -1;
+  margin: 0 var(--frame-side);
+  padding-bottom: 14px;
+}
+
+.has-motion .hero--card .hero-image,
+.has-motion .hero--card .hero-video {
+  translate: 0 calc(var(--hero-scroll, 0px) * 0.8);
+}
+
+.has-motion .hero--card .hero-frame,
+.has-motion .hero--card .hero-strip {
+  translate: 0 calc(var(--hero-scroll, 0px) * 0.2);
+}
+
+.js.has-motion .hero--card.hero-intro .hero-image,
+.js.has-motion .hero--card.hero-intro .hero-video {
+  animation: hero-zoom 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.js.has-motion .hero--card.hero-intro .hero-frame {
+  animation: hero-rise 1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+}
+
+@keyframes hero-zoom {
+  from { opacity: 0; transform: scale(1.06); }
+}
+
+@media (max-width: 767px) {
+  .hero--card {
+    --frame-pad: 18px;
+    --frame-w: calc(100vw - 2 * var(--hero-card-gap) - 2 * var(--frame-side));
+    padding-bottom: 14px;
+  }
+
+  .hero--card .hero-frame {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      'label'
+      'title'
+      'about'
+      'words';
+  }
+
+  .hero--card .hero-guide--n,
+  .hero--card .hero-guide--s {
+    left: 50%;
+  }
+
+  .hero--card .hero-wordmark {
+    margin-right: 0;
+  }
+
+  .hero--card .hero-title {
+    font-size: min(150px, (var(--frame-w) - 2 * var(--frame-pad)) / (var(--hero-chars) * 0.62));
+  }
+
+  .hero--card .hero-about {
+    margin-top: 14px;
+  }
+
+  .hero--card .hero-words {
+    padding-top: 14px;
+  }
+}
+
+/* Hero style "Cinematic", after scarlet-dark.framer.media: full-colour artwork
+   on an inset rounded card, with the title and a short text along its bottom. */
+.hero--cinema {
+  display: flex;
+  align-items: stretch;
+  padding: var(--hero-card-gap);
+  background: none; /* The margin around the card shows the page itself. */
+  font-family: var(--hero-font, var(--display-font));
+  text-align: left;
+}
+
+.hero--cinema::after {
+  content: none;
+}
+
+.hero-stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--hero-card-radius);
+  background: #121212;
+}
+
+/* Shades the top behind the menu and the bottom behind the title. */
+.hero-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0) 38%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0) 20%),
+    rgba(0, 0, 0, var(--hero-overlay));
+  pointer-events: none;
+}
+
+.hero-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 48px;
+  min-width: 0;
+  padding: 110px 24px 11px;
+}
+
+.hero-foot-label {
+  margin: 0 0 1px 8px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+}
+
+.hero--cinema .hero-title {
+  margin: 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: min(var(--hero-title-size), 17vw);
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  text-transform: none;
+}
+
+/* The text gives way before the title does, so a name stays on one line. */
+.hero-foot > :first-child:not(:only-child) {
+  flex: none;
+  max-width: calc(100% - 288px);
+}
+
+.hero-foot-text {
+  flex: 0 1 370px;
+  min-width: 240px;
+  margin: 0 0 11px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+  text-indent: 45px;
+}
+
+.hero--cinema .is-dim {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* As the page scrolls the card moves at full speed, the text at 80% and the image at 40%. */
+.has-motion .hero--cinema .hero-image,
+.has-motion .hero--cinema .hero-video {
+  translate: 0 calc(var(--hero-scroll, 0px) * 0.6);
+}
+
+.has-motion .hero--cinema .hero-foot {
+  translate: 0 calc(var(--hero-scroll, 0px) * 0.2);
+}
+
+.js.has-motion .hero--cinema.hero-intro .hero-image,
+.js.has-motion .hero--cinema.hero-intro .hero-video {
+  animation: hero-zoom 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.js.has-motion .hero--cinema.hero-intro .hero-foot {
+  animation: hero-rise 1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+}
+
+/* The menu sits on the card here, so it lines up with the title. */
+@media (min-width: 768px) {
+  body:has(.hero--cinema) .site-header--overlay {
+    --header-pad: 30px;
+  }
+}
+
+@media (max-width: 767px) {
+  .hero-foot {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 96px 16px 16px;
+  }
+
+  .hero-foot > :first-child:not(:only-child) {
+    max-width: none;
+  }
+
+  .hero-foot-text {
+    flex: none;
+    min-width: 0;
+    margin: 0;
   }
 }
 
@@ -2514,8 +3220,18 @@ button.mobile-link::after {
     transition: none;
   }
 
-  .has-motion .hero-down {
+  .has-motion .hero-down,
+  .has-motion .hero-grain {
     animation: none;
+  }
+
+  .js.has-motion .hero-intro * {
+    animation: none !important;
+  }
+
+  .has-motion .hero--card *,
+  .has-motion .hero--cinema * {
+    translate: none !important;
   }
 
   .cursor {
