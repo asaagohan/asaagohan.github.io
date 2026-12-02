@@ -166,6 +166,84 @@
   window.addEventListener('scroll', driftHero, { passive: true });
   document.addEventListener('hero:refresh', driftHero);
 
+  // ---- Sidebar: the name fills the column (or the phone card); the email can be copied --------
+  const fitWordmark = () => {
+    const title = document.querySelector('.site-title');
+    if (!title) return;
+    title.style.fontSize = '';
+    if (root.dataset.nav !== 'sidebar') return;
+    // The words sit on one line: measure from the first word's left edge to the last one's right.
+    const words = [...title.children];
+    const widest = words.length ? words.at(-1).getBoundingClientRect().right - words[0].getBoundingClientRect().left : 0;
+    const room = title.parentElement.clientWidth;
+    if (!widest || !room) return;
+    const style = getComputedStyle(title);
+    const size = parseFloat(style.fontSize);
+    const max = parseFloat(style.getPropertyValue('--wordmark-max')) || 160;
+    title.style.fontSize = `${Math.min(max, (size * room * 0.995) / widest)}px`;
+  };
+  fitWordmark();
+  if (header) new ResizeObserver(fitWordmark).observe(header);
+  window.addEventListener('resize', fitWordmark, { passive: true });
+  document.fonts?.addEventListener('loadingdone', fitWordmark);
+  document.fonts?.ready.then(fitWordmark);
+  // The Theme preview switches the layout without reloading.
+  new MutationObserver(fitWordmark).observe(root, { attributes: true, attributeFilter: ['data-nav'] });
+
+  // Get in touch links carry the address encoded too, and get their mailto link
+  // only once a visitor points at, focuses or taps them.
+  document.querySelectorAll('[data-mail]').forEach((link) => {
+    const fill = () => {
+      if (!link.href.startsWith('mailto:')) link.href = `mailto:${atob(link.dataset.mail)}`;
+    };
+    for (const type of ['pointerenter', 'focus', 'touchstart']) link.addEventListener(type, fill, { passive: true });
+    link.addEventListener('click', fill);
+  });
+
+  document.querySelectorAll('[data-copy]').forEach((button) => {
+    const label = button.textContent;
+    button.addEventListener('click', async () => {
+      const address = atob(button.dataset.copy);
+      try {
+        await navigator.clipboard.writeText(address);
+        button.textContent = 'Copied';
+      } catch {
+        window.prompt('Copy this email address:', address);
+      }
+      setTimeout(() => (button.textContent = label), 1600);
+    });
+  });
+
+  // ---- Light and dark mode -------------------------------------------------------------
+  // The page starts in the right mode from a script in <head>; this is the switch.
+  const modeButtons = document.querySelectorAll('[data-mode-toggle]');
+  if (modeButtons.length) {
+    const sync = () => modeButtons.forEach((b) => b.setAttribute('aria-pressed', String(root.dataset.mode === 'dark')));
+    const saved = () => {
+      try {
+        return localStorage.getItem('color-mode');
+      } catch {
+        return null;
+      }
+    };
+    sync();
+    modeButtons.forEach((button) => button.addEventListener('click', () => {
+      root.dataset.mode = root.dataset.mode === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem('color-mode', root.dataset.mode);
+      } catch {
+        /* private browsing: the choice lasts for this page only */
+      }
+      sync();
+    }));
+    // Visitors who haven't chosen follow their device as it changes.
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+      if (saved() || root.dataset.modeDefault !== 'system') return;
+      root.dataset.mode = e.matches ? 'dark' : 'light';
+      sync();
+    });
+  }
+
   // ---- Custom cursor -------------------------------------------------------------------
   // "Two dots": a dark dot and a light dot follow the pointer with different
   // easing. Over links the light dot swells into a tinted disc; over projects
